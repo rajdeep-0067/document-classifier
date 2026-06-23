@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Antigravity Document Classifier</title>
+    <!-- Modern Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <span class="logo-icon">▲</span>
+                <div class="logo-text">
+                    <h1>Document Classification Portal</h1>
+                    <p>Machine Learning Document Analytics Engine</p>
+                </div>
+            </div>
+            <div class="server-status">
+                <span class="status-dot online"></span>
+                <span>Active Model: TF-IDF + LogReg</span>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="app-nav">
+            <button class="nav-tab active" id="tab-classify" onclick="switchTab('classify')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                Classify Document
+            </button>
+            <button class="nav-tab" id="tab-metrics" onclick="switchTab('metrics')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="18" y="3" width="4" height="18" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="2" y="13" width="4" height="8" rx="1"/></svg>
+                Model Performance
+            </button>
+            <button class="nav-tab" id="tab-dataset" onclick="switchTab('dataset')">
+                <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Dataset Explorer
+            </button>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="app-main">
+
+            <!-- SECTION 1: CLASSIFY -->
+            <section id="section-classify" class="section-content active">
+                <div class="grid-2-columns">
+                    
+                    <!-- Left Column: Upload -->
+                    <div class="column-card glass">
+                        <div class="card-header">
+                            <h2>Analyze Document</h2>
+                            <p>Upload a document to extract text and predict its class.</p>
+                        </div>
+                        
+                        <div class="upload-area" id="drop-zone">
+                            <input type="file" id="file-input" class="hidden-input" accept=".pdf,.docx,.doc,.txt,.png,.jpg,.jpeg,.tiff,.bmp">
+                            <div class="upload-placeholder">
+                                <div class="upload-icon-circle">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                                </div>
+                                <p class="primary-text">Drag and drop file here or <span>browse</span></p>
+                                <p class="secondary-text">PDF, DOCX, TXT, PNG, JPG, BMP up to 10MB</p>
+                            </div>
+                        </div>
+
+                        <div id="upload-progress-container" class="progress-container hidden">
+                            <div class="progress-bar-bg">
+                                <div class="progress-bar-fill" id="upload-progress"></div>
+                            </div>
+                            <p class="progress-label" id="progress-status">Uploading & extracting text...</p>
+                        </div>
+
+                        <div class="divider"><span>OR USE SAMPLE FILES</span></div>
+
+                        <div class="samples-grid">
+                            <h3>Test Samples</h3>
+                            <p class="section-desc">Download and test with pre-generated document samples:</p>
+                            <div class="sample-links">
+                                <a href="/api/samples/download/sample_invoice.pdf" class="sample-btn" download>
+                                    <span class="file-ext pdf">PDF</span> sample_invoice.pdf
+                                </a>
+                                <a href="/api/samples/download/sample_receipt.png" class="sample-btn" download>
+                                    <span class="file-ext png">PNG</span> sample_receipt.png
+                                </a>
+                                <a href="/api/samples/download/sample_resume.docx" class="sample-btn" download>
+                                    <span class="file-ext docx">DOCX</span> sample_resume.docx
+                                </a>
+                                <a href="/api/samples/download/sample_legal_document.pdf" class="sample-btn" download>
+                                    <span class="file-ext pdf">PDF</span> sample_legal.pdf
+                                </a>
+                                <a href="/api/samples/download/sample_research_paper.pdf" class="sample-btn" download>
+                                    <span class="file-ext pdf">PDF</span> sample_research.pdf
+                                </a>
+                                <a href="/api/samples/download/sample_medical_record.pdf" class="sample-btn" download>
+                                    <span class="file-ext pdf">PDF</span> sample_medical.pdf
+                                </a>
+                                <a href="/api/samples/download/sample_bank_statement.pdf" class="sample-btn" download>
+                                    <span class="file-ext pdf">PDF</span> sample_statement.pdf
+                                </a>
+                                <a href="/api/samples/download/sample_other_document.docx" class="sample-btn" download>
+                                    <span class="file-ext docx">DOCX</span> sample_other.docx
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Results -->
+                    <div class="column-card glass" id="results-card">
+                        <div class="results-empty" id="results-empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                            <h3>Awaiting Analysis</h3>
+                            <p>Once you upload a document, its classification, confidence score, and explainability analytics will appear here.</p>
+                        </div>
+
+                        <div class="results-display hidden" id="results-active-state">
+                            <div class="result-top">
+                                <div class="prediction-info">
+                                    <span class="meta-label">CLASSIFIED CATEGORY</span>
+                                    <h2 id="result-class">Invoice</h2>
+                                    <p id="result-filename" class="file-name-meta">invoice.pdf</p>
+                                </div>
+                                <div class="gauge-container">
+                                    <svg class="gauge" viewBox="0 0 100 100">
+                                        <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                                        <circle class="gauge-fill" id="confidence-ring" cx="50" cy="50" r="40"></circle>
+                                    </svg>
+                                    <div class="gauge-text">
+                                        <span id="confidence-percentage" class="score">94%</span>
+                                        <span class="score-label">Confidence</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tabs inside Results -->
+                            <div class="results-tabs">
+                                <button class="result-tab-btn active" id="res-tab-explanation" onclick="switchResultTab('explanation')">Explanation</button>
+                                <button class="result-tab-btn" id="res-tab-text" onclick="switchResultTab('text')">Extracted Text</button>
+                            </div>
+
+                            <!-- Result Tab: Explanation -->
+                            <div class="result-tab-content active" id="res-content-explanation">
+                                <div class="explanation-section">
+                                    <h3>Keyword Contributions</h3>
+                                    <p class="section-desc">Key terms that influenced this classification decision:</p>
+                                    <div id="explanation-keywords-container" class="keywords-pill-grid">
+                                        <!-- Keywords Pilled -->
+                                    </div>
+                                    <div id="explanation-list" class="explanation-details-list">
+                                        <!-- Mathematical breakdowns -->
+                                    </div>
+                                </div>
+
+                                <div class="explanation-section">
+                                    <h3>Matched Context Sections</h3>
+                                    <p class="section-desc">Snapshots of text containing key classification triggers:</p>
+                                    <div id="explanation-highlights" class="highlights-container">
+                                        <!-- Context highlighted snippets -->
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Result Tab: Extracted Text -->
+                            <div class="result-tab-content" id="res-content-text">
+                                <div class="extracted-text-viewer">
+                                    <pre id="extracted-raw-text"></pre>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- SECTION 2: METRICS -->
+            <section id="section-metrics" class="section-content">
+                <div class="metrics-top-actions">
+                    <div>
+                        <h2>Classifier Model Performance</h2>
+                        <p class="section-desc">Model metrics computed on 20% test partition of current dataset.</p>
+                    </div>
+                    <button class="btn btn-primary btn-glow" id="btn-retrain" onclick="retrainModel()">
+                        <span class="btn-loader hidden" id="retrain-loader"></span>
+                        Retrain Classifier
+                    </button>
+                </div>
+
+                <!-- Global Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card glass">
+                        <span class="metric-title">ACCURACY</span>
+                        <div class="metric-value" id="val-accuracy">96.5%</div>
+                        <p class="metric-meta">Overall correctly classified instances</p>
+                    </div>
+                    <div class="metric-card glass">
+                        <span class="metric-title">PRECISION (MACRO)</span>
+                        <div class="metric-value" id="val-precision">96.8%</div>
+                        <p class="metric-meta">Ability to not label a negative as positive</p>
+                    </div>
+                    <div class="metric-card glass">
+                        <span class="metric-title">RECALL (MACRO)</span>
+                        <div class="metric-value" id="val-recall">96.4%</div>
+                        <p class="metric-meta">Ability to find all positive instances</p>
+                    </div>
+                    <div class="metric-card glass">
+                        <span class="metric-title">F1-SCORE (MACRO)</span>
+                        <div class="metric-value" id="val-f1">96.6%</div>
+                        <p class="metric-meta">Weighted harmonic mean of precision & recall</p>
+                    </div>
+                </div>
+
+                <div class="grid-2-columns margin-top-lg">
+                    <!-- Class Performance Table -->
+                    <div class="column-card glass">
+                        <div class="card-header">
+                            <h2>Class-Specific Diagnostics</h2>
+                            <p>Detailed performance per document category.</p>
+                        </div>
+                        <div class="table-container">
+                            <table class="metrics-table">
+                                <thead>
+                                    <tr>
+                                        <th>Class Name</th>
+                                        <th>Precision</th>
+                                        <th>Recall</th>
+                                        <th>F1-Score</th>
+                                        <th>Support</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="class-metrics-tbody">
+                                    <!-- Dynamic rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Confusion Matrix Grid -->
+                    <div class="column-card glass">
+                        <div class="card-header">
+                            <h2>Confusion Matrix</h2>
+                            <p>Interactions between actual labels (rows) and predicted labels (columns).</p>
+                        </div>
+                        <div class="cm-wrapper">
+                            <div class="cm-grid" id="confusion-matrix-grid">
+                                <!-- Dynamic confusion matrix -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- SECTION 3: DATASET -->
+            <section id="section-dataset" class="section-content">
+                <div class="grid-2-columns">
+                    
+                    <!-- Left: Dataset Overview & Add Form -->
+                    <div class="column-card glass">
+                        <div class="card-header">
+                            <h2>Add Training Sample</h2>
+                            <p>Grow the training dataset by adding custom text documents to the model.</p>
+                        </div>
+
+                        <form id="add-example-form" onsubmit="addTrainingExample(event)">
+                            <div class="form-group">
+                                <label for="form-label-select">Document Category Label</label>
+                                <select id="form-label-select" required>
+                                    <option value="" disabled selected>Select category...</option>
+                                    <option value="Invoice">Invoice</option>
+                                    <option value="Receipt">Receipt</option>
+                                    <option value="Resume">Resume</option>
+                                    <option value="Legal Document">Legal Document</option>
+                                    <option value="Research Paper">Research Paper</option>
+                                    <option value="Medical Record">Medical Record</option>
+                                    <option value="Bank Statement">Bank Statement</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="form-text-input">Raw Text Content</label>
+                                <textarea id="form-text-input" rows="12" placeholder="Paste document content, headers, keywords here..." required></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary" id="btn-add-example">Add Example</button>
+                        </form>
+                        <div class="form-feedback hidden" id="feedback-message">Example added successfully!</div>
+                    </div>
+
+                    <!-- Right: Dataset Explorer -->
+                    <div class="column-card glass">
+                        <div class="card-header">
+                            <h2>Dataset Explorer</h2>
+                            <p id="dataset-total-desc">Total training examples: 240</p>
+                        </div>
+
+                        <!-- Class filter tabs -->
+                        <div class="dataset-class-selector" id="dataset-class-tabs">
+                            <!-- Dynamic tabs per class -->
+                        </div>
+
+                        <div class="dataset-viewer">
+                            <h3>Document Snippets (<span id="dataset-class-count">0</span>)</h3>
+                            <div class="snippets-list" id="dataset-snippets-list">
+                                <!-- Dynamic list of text items -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 Antigravity IDE. Crafted for Advanced Document Classification & NLP Analytics.</p>
+        </footer>
+
+    </div>
+    
+    <script src="/static/app.js"></script>
+</body>
+</html>
